@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1>Reorder</h1>
+<p class="hint">An item is listed when stock + on order + on draft orders is at or below its minimum. The suggestion fills it up to the maximum, rounded up to full packs.</p>
+{{if .D}}
+<form method="post" action="/reorder">{{csrf $}}
+<div class="table-wrap"><table>
+<thead><tr>{{if can $ "supervisor"}}<th>Order</th>{{end}}<th>Supplier</th><th>Item</th><th class="num">In stock</th><th class="num">On order</th><th class="num">On draft</th><th class="num">Min</th><th class="num">Max</th><th class="num">Pack</th><th class="num">Suggested</th><th class="num">Amount</th></tr></thead>
+<tbody>{{range .D}}<tr>{{if can $ "supervisor"}}<td><input type="checkbox" name="item" value="{{.ID}}" aria-label="Order {{.Number}}"{{if and .Supplier.ID .Supplier.Active}} checked{{else}} disabled{{end}}></td>{{end}}
+<td>{{if .Supplier.ID}}{{.Supplier.Name}}{{if not .Supplier.Active}} {{badge "muted" "Not in use"}}{{end}}{{else}}{{badge "warn" "Not set"}}{{end}}</td><td><a href="/items/{{.ID}}">{{.Label}}</a></td><td class="num">{{.OnHand}}</td><td class="num">{{.OnOrder}}</td><td class="num">{{.OnDraft}}</td><td class="num">{{.Min}}</td><td class="num">{{.Max}}</td><td class="num">{{.Pack}}</td><td class="num"><strong>{{.Suggest}}</strong></td><td class="num">{{printf "%.2f" .Amount}}</td></tr>{{end}}</tbody></table></div>
+{{if can $ "supervisor"}}<button type="submit">Put the ticked items on draft orders</button>{{end}}
+</form>
+{{else}}<p class="card empty">Nothing has to be reordered.</p>{{end}}
+{{end}}

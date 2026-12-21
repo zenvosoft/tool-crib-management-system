@@ -1,0 +1,14 @@
+{{define "content"}}
+<section class="card narrow left"><h1>Record calibration</h1>
+<p><strong>{{.D.Gauge.Label}}</strong><br>Currently due {{date .D.Gauge.CalDue}}</p>
+<form method="post" action="/gauges/{{.D.Gauge.ID}}/calibration">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "date" "Calibration date" "date" "required"}}
+{{choose .D.F "result" "Result" .D.Results "required"}}
+{{input .D.F "certificate" "Certificate number" "text" "required" "maxlength=60"}}
+{{input .D.F "provider" "Calibrated by" "text" "maxlength=100"}}
+{{input .D.F "next_due" "Next due" "date"}}
+<p class="hint">Leave this empty to use the interval of {{.D.Gauge.IntervalDays}} days. A failed gauge goes into quarantine.</p>
+{{textarea .D.F "note" "Note" "maxlength=500"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/gauges/{{.D.Gauge.ID}}">Cancel</a></div>
+</form></section>
+{{end}}

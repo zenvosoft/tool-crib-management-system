@@ -1,0 +1,13 @@
+{{define "content"}}
+<div class="page-head"><h1>Returns and open issues</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/issues">
+{{input .D.F "q" "Tool, person, badge, job or machine" "search" "autofocus"}}
+{{choose .D.F "state" "Show" .D.States}}
+{{input .D.F "from" "Issued from" "date"}}
+{{input .D.F "to" "Issued to" "date"}}
+<button type="submit">Show</button><a class="button ghost" href="/issues">Clear</a>
+</form>
+<p class="hint">Without a choice, everything that has not been fully handed back is listed. Open an issue to book its return.</p>
+{{template "issuetable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

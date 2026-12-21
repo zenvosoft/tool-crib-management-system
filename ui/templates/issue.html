@@ -1,0 +1,36 @@
+{{define "content"}}{{$i := .D}}
+<div class="page-head"><h1>Issue {{$i.ID}} {{badge $i.StatusKind $i.StatusText}}</h1><a class="button ghost" href="/issues">All open issues</a></div>
+<section class="card"><dl class="facts">
+  <dt>Tool</dt><dd>{{if $i.GaugeID}}<a href="/gauges/{{$i.GaugeID}}">{{$i.Tool}}</a>{{else}}<a href="/items/{{$i.ItemID}}">{{$i.Tool}}</a>{{end}}</dd>
+  <dt>Person</dt><dd><a href="/people/{{$i.PersonID}}">{{$i.Person.Name}}</a> ({{$i.Person.Badge}})</dd>
+  {{if $i.Job}}<dt>Job</dt><dd>{{$i.Job}}</dd>{{end}}
+  {{if $i.Machine}}<dt>Machine</dt><dd>{{$i.Machine}}</dd>{{end}}
+  <dt>Issued</dt><dd>{{$i.Qty}} on {{datetime $i.CreatedAt}} by {{$i.By}}</dd>
+  <dt>Handed back</dt><dd>good {{$i.Good}}, worn {{$i.Worn}}, broken {{$i.Broken}}, lost {{$i.Lost}}</dd>
+  <dt>Still out</dt><dd>{{$i.Outstanding}}</dd>
+  <dt>Return by</dt><dd>{{if $i.Returnable}}{{date $i.Due}}{{else}}Not expected back{{end}}</dd>
+  {{if $i.ItemID}}<dt>Charged</dt><dd>{{printf "%.2f" $i.Cost}} <span class="hint">(issued − returned good) × average cost at issue</span></dd>{{end}}
+  {{if $i.Note}}<dt>Note</dt><dd>{{$i.Note}}</dd>{{end}}
+  {{if $i.Ref}}<dt>Reference</dt><dd>{{$i.Ref}}</dd>{{end}}
+</dl></section>
+{{if and $i.Open (can $ "operator")}}
+<section class="card"><h2>Book a return</h2>
+<form method="post" action="/issues/{{$i.ID}}/return">{{csrf $}}
+{{if $i.GaugeID}}<div class="field"><label for="condition">Condition</label><select id="condition" name="condition" required><option value="">Choose…</option><option value="good">Good, back into the crib</option><option value="worn">Worn, into quarantine</option><option value="broken">Broken, into quarantine</option><option value="lost">Lost</option></select></div>
+{{else}}<div class="form-grid">
+<div class="field"><label for="good">Good, back into stock</label><input id="good" type="number" name="good" min="0" max="{{$i.Outstanding}}"></div>
+<div class="field"><label for="worn">Worn out</label><input id="worn" type="number" name="worn" min="0" max="{{$i.Outstanding}}"></div>
+<div class="field"><label for="broken">Broken</label><input id="broken" type="number" name="broken" min="0" max="{{$i.Outstanding}}"></div>
+<div class="field"><label for="lost">Lost</label><input id="lost" type="number" name="lost" min="0" max="{{$i.Outstanding}}"></div>
+</div>{{end}}
+<div class="field"><label for="return-note">Note (required when something is lost)</label><input id="return-note" name="note" maxlength="300"></div>
+<button type="submit">Book return</button></form></section>
+{{if $i.Returnable}}<section class="card"><h2>Extend</h2>
+<form class="inline" method="post" action="/issues/{{$i.ID}}/extend">{{csrf $}}<div class="field"><label for="due">New return date</label><input id="due" type="date" name="due" required></div><button type="submit">Change date</button></form></section>{{end}}
+{{end}}
+{{if $i.Returns}}<h2>Returns</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Time</th><th class="num">Good</th><th class="num">Worn</th><th class="num">Broken</th><th class="num">Lost</th><th>Note</th><th>By</th></tr></thead>
+<tbody>{{range $i.Returns}}<tr><td>{{datetime .CreatedAt}}</td><td class="num">{{.Good}}</td><td class="num">{{.Worn}}</td><td class="num">{{.Broken}}</td><td class="num">{{.Lost}}</td><td>{{.Note}}</td><td>{{.By}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{template "history" $i.History}}
+{{end}}

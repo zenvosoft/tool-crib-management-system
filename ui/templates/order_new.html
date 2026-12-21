@@ -1,0 +1,9 @@
+{{define "content"}}
+<section class="card narrow left"><h1>New purchase order</h1>
+{{if .D.Suppliers}}<form method="post" action="/orders/new">{{csrf $}}{{formerror .D.F}}
+{{choose .D.F "supplier_id" "Supplier" .D.Suppliers "required"}}
+{{textarea .D.F "note" "Note for the supplier" "maxlength=500"}}
+<div class="actions"><button type="submit">Create draft</button><a class="button ghost" href="/orders">Cancel</a></div>
+</form>{{else}}<p>Add a <a href="/suppliers/new">supplier</a> first.</p>{{end}}
+</section>
+{{end}}

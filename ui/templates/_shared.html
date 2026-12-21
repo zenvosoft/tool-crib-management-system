@@ -1,0 +1,36 @@
+{{define "history"}}
+<section class="card">
+  <h2>History</h2>
+  {{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+  {{else}}<p class="empty">Nothing recorded yet.</p>{{end}}
+</section>
+{{end}}
+
+{{define "issuetable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Issue</th><th>Tool</th><th>Person</th><th>Job</th><th>Machine</th><th class="num">Issued</th><th class="num">Still out</th><th>Issued on</th><th>Return by</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/issues/{{.ID}}">{{.ID}}</a></td><td>{{.Tool}}</td><td><a href="/people/{{.PersonID}}">{{.Person.Name}}</a></td><td>{{.Job}}</td><td>{{.Machine}}</td>
+<td class="num">{{.Qty}}</td><td class="num">{{.Outstanding}}</td><td>{{datetime .CreatedAt}}</td><td>{{if .Returnable}}{{date .Due}}{{end}}</td><td>{{badge .StatusKind .StatusText}}</td>
+</tr>{{else}}<tr><td colspan="10" class="empty">No issues found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "gaugetable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Gauge</th><th>Description</th><th>Serial</th><th>Location</th><th>Status</th><th>Calibration due</th><th></th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/gauges/{{.ID}}">{{.Tag}}</a></td><td>{{.Description}}</td><td>{{.Serial}}</td><td>{{.Location}}</td>
+<td>{{badge .StatusKind .StatusText}}{{if .StatusNote}} <span class="hint">{{.StatusNote}}</span>{{end}}</td><td>{{date .CalDue}}</td><td>{{badge .CalKind .CalText}}</td>
+</tr>{{else}}<tr><td colspan="7" class="empty">No gauges found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "ordertable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Order</th><th>Supplier</th><th>Status</th><th class="num">Lines</th><th class="num">Total</th><th>Created</th><th>Expected</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/orders/{{.ID}}">{{.Number}}</a></td><td>{{.Supplier.Name}}</td><td>{{badge .StatusKind .StatusText}}{{if .Late}} {{badge "bad" "Late"}}{{end}}</td>
+<td class="num">{{.Lines}}</td><td class="num">{{printf "%.2f" .Total}}</td><td>{{date .CreatedAt}}</td><td>{{date .Expected}}</td>
+</tr>{{else}}<tr><td colspan="7" class="empty">No purchase orders found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "itemoptions"}}{{range .}}<option value="{{.Number}}">{{.Description}}, bin {{.Bin}}, {{.OnHand}} in stock</option>{{end}}{{end}}

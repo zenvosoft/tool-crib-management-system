@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="page-head"><h1>Gauges</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "supervisor"}}<a class="button" href="/gauges/new">Add gauge</a>{{end}}</div></div>
+<form class="filters" method="get" action="/gauges">
+{{input .D.F "q" "Number, serial or location" "search"}}
+{{choose .D.F "status" "Status" .D.Statuses}}
+{{choose .D.F "cal" "Calibration" .D.Cals}}
+<button type="submit">Show</button><a class="button ghost" href="/gauges">Clear</a>
+</form>
+{{template "gaugetable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

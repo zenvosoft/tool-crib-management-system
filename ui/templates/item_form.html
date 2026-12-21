@@ -1,0 +1,20 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "number" "Item number" "text" "required" "maxlength=40"}}
+{{input .D.F "description" "Description" "text" "required" "maxlength=120"}}
+{{choose .D.F "category" "Category" .D.Categories "required"}}
+{{input .D.F "manufacturer" "Manufacturer" "text" "maxlength=60"}}
+{{input .D.F "maker_part" "Manufacturer's part number" "text" "maxlength=60"}}
+{{input .D.F "bin" "Bin" "text" "required" "maxlength=30"}}
+{{choose .D.F "supplier_id" "Supplier" .D.Suppliers}}
+{{input .D.F "min" "Minimum stock" "number" "min=0"}}
+{{input .D.F "max" "Maximum stock (0 = do not reorder)" "number" "min=0"}}
+{{input .D.F "pack" "Pack size for ordering" "number" "min=1"}}
+{{if .D.New}}{{input .D.F "on_hand" "Opening stock" "number" "min=0"}}{{input .D.F "cost" "Cost per piece" "number" "min=0" "step=any" "required"}}{{end}}
+</div>
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}<p class="hint">Stock changes through issues, returns, deliveries, scrap and counts. The cost follows the deliveries.</p>{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

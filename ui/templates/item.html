@@ -1,0 +1,34 @@
+{{define "content"}}{{$i := .D}}
+<div class="page-head"><h1>{{$i.Label}} {{badge $i.StockKind $i.StockText}}</h1><div class="actions">
+  {{if and $i.Active (can $ "operator")}}<a class="button" href="/issue?tool={{$i.Number}}">Issue</a>{{end}}
+  {{if can $ "supervisor"}}<a class="button ghost" href="/items/{{$i.ID}}/count">Count</a><a class="button ghost" href="/items/{{$i.ID}}/edit">Edit</a>{{end}}
+</div></div>
+{{if not $i.Balanced}}<p class="flash error">The ledger adds up to {{$i.LedgerSum}}, but the stock says {{$i.OnHand}}. This points to damaged data.</p>{{end}}
+<div class="stats">
+  <div class="stat"><strong>{{$i.OnHand}}</strong><span>in stock, bin {{$i.Bin}}</span></div>
+  <div class="stat"><strong>{{$i.OnLoan}}</strong><span>out, to be returned</span></div>
+  <div class="stat"><strong>{{$i.OnOrder}}</strong><span>on order</span></div>
+  <div class="stat"><strong>{{printf "%.2f" $i.Value}}</strong><span>stock value</span></div>
+</div>
+<section class="card"><dl class="facts">
+  <dt>Category</dt><dd>{{$i.Category}}</dd>
+  {{if $i.Manufacturer}}<dt>Manufacturer</dt><dd>{{$i.Manufacturer}} {{$i.MakerPart}}</dd>{{end}}
+  <dt>Supplier</dt><dd>{{if $i.Supplier.ID}}{{$i.Supplier.Name}}{{else}}Not set{{end}}</dd>
+  <dt>Minimum and maximum</dt><dd>{{if $i.Max}}{{$i.Min}} and {{$i.Max}}, in packs of {{$i.Pack}}{{else}}Not reordered automatically{{end}}</dd>
+  <dt>Average cost</dt><dd>{{$i.Cost}} per piece <span class="hint">(stock × old cost + received × price) ÷ new stock, at every delivery</span></dd>
+  <dt>Last counted</dt><dd>{{datetime $i.CountedAt}}</dd>
+</dl></section>
+{{if and (can $ "operator") $i.OnHand}}<section class="card"><h2>Scrap from the shelf</h2>
+<form class="inline" method="post" action="/items/{{$i.ID}}/scrap" data-confirm="Take these pieces out of stock for good?">{{csrf $}}
+<div class="field"><label for="scrap-qty">Pieces</label><input id="scrap-qty" type="number" name="qty" min="1" max="{{$i.OnHand}}" required></div>
+<div class="field grow"><label for="scrap-reason">Reason</label><input id="scrap-reason" name="reason" required maxlength="300"></div>
+<button class="danger" type="submit">Scrap</button></form></section>{{end}}
+<h2>Stock ledger</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Time</th><th>Movement</th><th class="num">Change</th><th class="num">Balance</th><th class="num">Unit cost</th><th>By</th><th>Note</th></tr></thead>
+<tbody>{{range $i.Shown}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.KindText}}{{if .IssueID}} <a href="/issues/{{.IssueID}}">issue {{.IssueID}}</a>{{end}}{{if .OrderID}} <a href="/orders/{{.OrderID}}">order {{.OrderID}}</a>{{end}}</td>
+<td class="num">{{printf "%+d" .Qty}}</td><td class="num">{{.Balance}}</td><td class="num">{{.UnitCost}}</td><td>{{.By}}</td><td>{{.Note}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No movements yet.</td></tr>{{end}}</tbody></table></div>
+{{pager $i.Pager}}
+{{template "history" $i.History}}
+{{end}}

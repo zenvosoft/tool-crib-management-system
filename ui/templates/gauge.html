@@ -1,0 +1,31 @@
+{{define "content"}}{{$g := .D}}
+<div class="page-head"><h1>{{$g.Label}} {{badge $g.StatusKind $g.StatusText}} {{badge $g.CalKind $g.CalText}}</h1><div class="actions">
+  {{if and (eq $g.Status "available") (not $g.Overdue) (can $ "operator")}}<a class="button" href="/issue?tool={{$g.Tag}}">Issue</a>{{end}}
+  {{if and $g.InService (ne $g.Status "issued") (can $ "supervisor")}}<a class="button ghost" href="/gauges/{{$g.ID}}/calibration">Record calibration</a>{{end}}
+  {{if can $ "supervisor"}}<a class="button ghost" href="/gauges/{{$g.ID}}/edit">Edit</a>{{end}}
+</div></div>
+{{if $g.Suspect}}<section class="card suspect"><h2>Measurements in doubt</h2><p>This gauge failed a calibration. It was used on the jobs below between that failure and the pass before it, so the parts may have to be measured again.</p></section>
+{{template "issuetable" $g.Suspect}}{{end}}
+<section class="card"><dl class="facts">
+  {{if $g.StatusNote}}<dt>Status note</dt><dd>{{$g.StatusNote}}</dd>{{end}}
+  {{if $g.Holder.ID}}<dt>Held by</dt><dd>{{$g.Holder.Person.Name}}, <a href="/issues/{{$g.Holder.ID}}">issue {{$g.Holder.ID}}</a>, return by {{date $g.Holder.Due}}</dd>{{end}}
+  {{if $g.Serial}}<dt>Serial number</dt><dd>{{$g.Serial}}</dd>{{end}}
+  {{if $g.Range}}<dt>Range and resolution</dt><dd>{{$g.Range}}</dd>{{end}}
+  {{if $g.Location}}<dt>Location</dt><dd>{{$g.Location}}</dd>{{end}}
+  <dt>Last calibration</dt><dd>{{date $g.LastCal}}</dd>
+  <dt>Calibration due</dt><dd>{{date $g.CalDue}}, every {{$g.IntervalDays}} days</dd>
+</dl></section>
+{{if and $g.Moves (can $ "operator")}}<section class="card"><h2>Change the status</h2>
+<form class="inline" method="post" action="/gauges/{{$g.ID}}/status">{{csrf $}}
+<div class="field"><label for="new-status">Action</label><select id="new-status" name="status" required><option value="">Choose…</option>{{range $g.Moves}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div>
+<div class="field grow"><label for="status-reason">Reason</label><input id="status-reason" name="reason" required maxlength="300"></div>
+<button type="submit">Change</button></form></section>{{end}}
+<h2>Calibrations</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Result</th><th>Certificate</th><th>Calibrated by</th><th>Next due</th><th>Note</th><th>Recorded by</th></tr></thead>
+<tbody>{{range $g.Calibrations}}<tr><td>{{date .Date}}</td><td>{{if .Passed}}{{badge "good" "Passed"}}{{else}}{{badge "bad" "Failed"}}{{end}}</td><td>{{.Certificate}}</td><td>{{.Provider}}</td><td>{{date .NextDue}}</td><td>{{.Note}}</td><td>{{.By}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No calibration has been recorded here yet.</td></tr>{{end}}</tbody></table></div>
+<h2>Use</h2>
+{{template "issuetable" $g.Issues}}
+{{template "history" $g.History}}
+{{end}}

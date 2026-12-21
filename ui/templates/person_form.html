@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card narrow left"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "badge" "Badge number" "text" "required" "maxlength=40"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}
+{{input .D.F "department" "Department" "text" "maxlength=60"}}
+{{checkbox .D.F "active" "May draw tools"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

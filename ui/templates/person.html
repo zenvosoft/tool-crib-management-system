@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.D.Name}}</h1><div class="actions">{{if can $ "operator"}}{{if .D.Active}}<a class="button" href="/issue?badge={{.D.Badge}}">Issue a tool</a>{{end}}<a class="button ghost" href="/people/{{.D.ID}}/edit">Edit</a>{{end}}</div></div>
+<p>Badge {{.D.Badge}}{{if .D.Department}}, {{.D.Department}}{{end}} {{if not .D.Active}}{{badge "muted" "Left"}}{{end}}</p>
+<h2>Everything issued</h2>
+{{template "issuetable" .D.Shown}}
+{{pager .D.Pager}}
+{{template "history" .D.History}}
+{{end}}

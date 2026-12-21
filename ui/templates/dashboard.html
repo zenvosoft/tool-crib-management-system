@@ -1,0 +1,23 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions">
+  {{if can $ "operator"}}<a class="button" href="/issue">Issue a tool</a>{{end}}
+  <a class="button ghost" href="/issues?state=out">Book a return</a>
+</div></div>
+{{if .D.Unbalanced}}<div class="flash error"><strong>The stock of these items does not match their ledger.</strong> This points to damaged data. Restore a backup or call support. {{range .D.Unbalanced}}<a href="/items/{{.ID}}">{{.Number}}</a> {{end}}</div>{{end}}
+<div id="live" data-refresh="60">
+<div class="stats">
+  <div class="stat{{if .D.Overdue}} bad{{end}}"><strong>{{len .D.Overdue}}</strong><span>overdue returns, of {{.D.OnLoan}} out</span></div>
+  <div class="stat{{if .D.CalOverdue}} bad{{end}}"><strong>{{len .D.CalOverdue}}</strong><span>gauges past calibration</span></div>
+  <div class="stat{{if .D.CalSoon}} warn{{end}}"><strong>{{len .D.CalSoon}}</strong><span>gauges due within 30 days</span></div>
+  <div class="stat{{if .D.OutOfStock}} bad{{end}}"><strong>{{.D.OutOfStock}}</strong><span>of {{.D.Items}} cutting tools out of stock</span></div>
+  <div class="stat{{if .D.Low}} warn{{end}}"><strong>{{len .D.Low}}</strong><span>cutting tools to reorder</span></div>
+  <div class="stat"><strong>{{printf "%.0f" .D.StockValue}}</strong><span>stock value (on hand × average cost)</span></div>
+</div>
+<h2>Overdue returns</h2>
+{{template "issuetable" .D.Overdue}}
+</div>
+{{if .D.CalOverdue}}<h2>Calibration overdue</h2>{{template "gaugetable" .D.CalOverdue}}{{end}}
+{{if .D.CalSoon}}<h2>Calibration due within 30 days</h2>{{template "gaugetable" .D.CalSoon}}{{end}}
+{{if .D.LateOrders}}<h2>Late deliveries</h2>{{template "ordertable" .D.LateOrders}}{{end}}
+{{if .D.Low}}<section class="card"><h2>To reorder</h2><ul>{{range .D.Low}}<li><a href="/items/{{.ID}}">{{.Label}}</a>: {{.OnHand}} in stock, minimum {{.Min}}</li>{{end}}</ul><p><a class="button" href="/reorder">See the reorder list</a></p></section>{{end}}
+{{end}}

@@ -1,0 +1,17 @@
+{{define "content"}}
+<div class="page-head"><h1>Usage and cost by {{.D.By}}</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/reports/usage">
+{{choose .D.F "by" "Group by" .D.Groups}}
+{{input .D.F "from" "Issued from" "date"}}
+{{input .D.F "to" "Issued to" "date"}}
+<button type="submit">Show</button>
+</form>
+<section class="card"><h2>Highest cost</h2>{{bars .D.Top}}</section>
+<div class="table-wrap"><table>
+<thead><tr><th>{{.D.By}}</th><th class="num">Issues</th><th class="num">Issued</th><th class="num">Returned good</th><th class="num">Worn</th><th class="num">Broken</th><th class="num">Lost</th><th class="num">Breakage</th><th class="num">Cost</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td>{{.Name}}</td><td class="num">{{.Issues}}</td><td class="num">{{.Issued}}</td><td class="num">{{.Good}}</td><td class="num">{{.Worn}}</td><td class="num">{{.Broken}}</td><td class="num">{{.Lost}}</td><td class="num">{{pct .BreakageRate}}</td><td class="num">{{printf "%.2f" .Cost}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No cutting tools were issued in this period.</td></tr>{{end}}</tbody>
+<tfoot><tr><th colspan="8">Total for the period</th><th class="num">{{printf "%.2f" .D.Total}}</th></tr></tfoot></table></div>
+{{pager .D.Pager}}
+<p class="hint">Cost = (issued − returned good) × average cost at the moment of issue. Tools that are still out count as used until they come back. Breakage = broken ÷ (issued − returned good) × 100. Returns belong to the period of their issue. Gauges are not included.</p>
+{{end}}

@@ -1,0 +1,19 @@
+{{define "content"}}
+<section class="card counter"><h1>Issue a tool</h1>
+<form method="post" action="/issue">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{if .D.F.Get "badge"}}{{input .D.F "badge" "Badge" "text" "required" "list=people" "autocomplete=off"}}{{else}}{{input .D.F "badge" "Badge" "text" "required" "list=people" "autocomplete=off" "autofocus"}}{{end}}
+{{if .D.F.Get "badge"}}{{input .D.F "tool" "Tool or gauge number" "text" "required" "list=tools" "autocomplete=off" "autofocus"}}{{else}}{{input .D.F "tool" "Tool or gauge number" "text" "required" "list=tools" "autocomplete=off"}}{{end}}
+{{input .D.F "qty" "Quantity" "number" "required" "min=1"}}
+{{input .D.F "job" "Job" "text" "maxlength=60"}}
+{{input .D.F "machine" "Machine" "text" "maxlength=60"}}
+{{input .D.F "due" "Return by" "date"}}
+</div>
+{{input .D.F "note" "Note" "text" "maxlength=300"}}
+<p class="hint">A gauge always needs a return date. Leave it empty for tools that are used up. Cutting tools need a job or a machine.</p>
+<div class="actions"><button class="big" type="submit" name="then" value="another">Issue, then next tool</button><button class="ghost" type="submit" name="then" value="done">Issue and finish</button></div>
+</form></section>
+<datalist id="people">{{range .D.People}}<option value="{{.Badge}}">{{.Name}}{{if .Department}}, {{.Department}}{{end}}</option>{{end}}</datalist>
+<datalist id="tools">{{template "itemoptions" .D.Items}}{{range .D.Gauges}}{{if not .Overdue}}<option value="{{.Tag}}">{{.Description}}, gauge, calibrated until {{date .CalDue}}</option>{{end}}{{end}}</datalist>
+{{if not .D.People}}<p class="flash">Nobody is on file yet. <a href="/people/new">Add the first person</a>.</p>{{end}}
+{{end}}

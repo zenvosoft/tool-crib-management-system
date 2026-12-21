@@ -1,0 +1,39 @@
+{{define "content"}}{{$o := .D}}{{$draft := eq $o.Status "draft"}}{{$receive := and $o.Open (can $ "operator")}}
+<div class="page-head"><h1>{{$o.Number}} {{badge $o.StatusKind $o.StatusText}}{{if $o.Late}} {{badge "bad" "Late"}}{{end}}</h1><div class="actions"><button class="ghost" type="button" data-print>Print</button></div></div>
+<section class="card"><dl class="facts">
+  <dt>Supplier</dt><dd>{{$o.Supplier.Name}}{{if $o.Supplier.Contact}}, {{$o.Supplier.Contact}}{{end}}{{if $o.Supplier.Email}}, {{$o.Supplier.Email}}{{end}}{{if $o.Supplier.Phone}}, {{$o.Supplier.Phone}}{{end}}</dd>
+  <dt>Created</dt><dd>{{date $o.CreatedAt}}</dd>
+  {{if $o.PlacedBy}}<dt>Ordered</dt><dd>{{date $o.PlacedAt}} by {{$o.PlacedBy}}</dd><dt>Expected</dt><dd>{{date $o.Expected}}</dd>{{end}}
+  {{if $o.Note}}<dt>Note</dt><dd>{{$o.Note}}</dd>{{end}}
+</dl></section>
+{{if $receive}}<form id="receive" method="post" action="/orders/{{$o.ID}}/receive">{{csrf $}}</form>{{end}}
+<div class="table-wrap"><table>
+<thead><tr><th>Item</th><th>Manufacturer's part</th><th class="num">Quantity</th><th class="num">Price</th><th class="num">Total</th><th class="num">Received</th>{{if $receive}}<th class="no-print">Received now</th>{{end}}{{if and $draft (can $ "supervisor")}}<th></th>{{end}}</tr></thead>
+<tbody>{{range $o.Items}}<tr><td><a href="/items/{{.ItemID}}">{{.Item.Label}}</a></td><td>{{.Item.Manufacturer}} {{.Item.MakerPart}}</td><td class="num">{{.Qty}}</td><td class="num">{{.Price}}</td><td class="num">{{printf "%.2f" .Total}}</td><td class="num">{{.Received}}</td>
+{{if $receive}}<td class="no-print">{{if .Outstanding}}<input class="qty" form="receive" type="number" name="line_{{.ID}}" min="0" max="{{.Outstanding}}" placeholder="{{.Outstanding}} to come" aria-label="Received now: {{.Item.Number}}">{{else}}Complete{{end}}</td>{{end}}
+{{if and $draft (can $ "supervisor")}}<td><form method="post" action="/orders/{{$o.ID}}/lines/{{.ID}}/delete">{{csrf $}}<button class="ghost" type="submit">Remove</button></form></td>{{end}}</tr>
+{{else}}<tr><td colspan="7" class="empty">No lines yet.</td></tr>{{end}}</tbody>
+<tfoot><tr><th colspan="4">Total</th><th class="num">{{printf "%.2f" $o.Total}}</th><th></th>{{if $receive}}<th class="no-print"></th>{{end}}{{if and $draft (can $ "supervisor")}}<th></th>{{end}}</tr></tfoot></table></div>
+{{if $receive}}<section class="card no-print"><h2>Book a delivery</h2><p class="hint">Enter the pieces you counted in the table above.</p>
+<div class="inline"><div class="field"><label for="delivery-note">Delivery note number</label><input id="delivery-note" form="receive" name="delivery_note" required maxlength="60"></div><button form="receive" type="submit">Book into stock</button></div></section>{{end}}
+
+{{if and $draft (can $ "supervisor")}}
+<section class="card no-print"><h2>Add or change a line</h2>
+<form class="inline" method="post" action="/orders/{{$o.ID}}/lines">{{csrf $}}
+<div class="field"><label for="line-item">Item number</label><input id="line-item" name="item" list="catalogue" required maxlength="40" autocomplete="off"></div>
+<div class="field"><label for="line-qty">Quantity</label><input id="line-qty" type="number" name="qty" min="1" required></div>
+<div class="field"><label for="line-price">Price per piece</label><input id="line-price" type="number" name="price" min="0" step="any" required></div>
+<button type="submit">Save line</button></form>
+<datalist id="catalogue">{{template "itemoptions" $o.Catalogue}}</datalist>
+<p class="hint">Entering an item that is already on the order replaces its quantity and price.</p></section>
+{{if $o.Items}}<section class="card no-print"><h2>Place the order</h2>
+<form class="inline" method="post" action="/orders/{{$o.ID}}/place" data-confirm="Mark this order as placed? Its lines cannot be changed afterwards.">{{csrf $}}<div class="field"><label for="expected">Expected delivery</label><input id="expected" type="date" name="expected" value="{{$o.Tomorrow}}" required></div><button type="submit">Mark as ordered</button></form>
+<p class="hint">The application does not send the order. Print this page or copy it into an email.</p></section>{{end}}
+{{end}}
+{{if and (or $draft $o.Open) (can $ "supervisor")}}<section class="card no-print"><h2>{{if eq $o.Status "partial"}}Close short{{else}}Cancel the order{{end}}</h2>
+<form class="inline" method="post" action="/orders/{{$o.ID}}/end" data-confirm="Finish this order? Nothing more can be received on it.">{{csrf $}}<div class="field grow"><label for="end-reason">Reason</label><input id="end-reason" name="reason" required maxlength="300"></div><button class="danger" type="submit">{{if eq $o.Status "partial"}}Close short{{else}}Cancel order{{end}}</button></form></section>{{end}}
+{{if $o.Receipts}}<h2>Deliveries</h2>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th>Item</th><th class="num">Pieces</th><th>Delivery note</th><th>By</th></tr></thead>
+<tbody>{{range $o.Receipts}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Item.Label}}</td><td class="num">{{.Qty}}</td><td>{{.Note}}</td><td>{{.By}}</td></tr>{{end}}</tbody></table></div>{{end}}
+<div class="no-print">{{template "history" $o.History}}</div>
+{{end}}

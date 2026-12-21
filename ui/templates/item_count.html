@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card narrow left"><h1>Stock count</h1>
+<p><strong>{{.D.Item.Label}}</strong><br>Bin {{.D.Item.Bin}}. The system says {{.D.Item.OnHand}}.</p>
+<form method="post" action="/items/{{.D.Item.ID}}/count">{{csrf $}}{{formerror .D.F}}
+<input type="hidden" name="expected" value="{{.D.Item.OnHand}}">
+{{input .D.F "counted" "Pieces on the shelf" "number" "required" "min=0" "autofocus"}}
+{{input .D.F "reason" "Reason for a difference" "text" "maxlength=300"}}
+<div class="actions"><button type="submit">Book count</button><a class="button ghost" href="/items/{{.D.Item.ID}}">Cancel</a></div>
+</form></section>
+{{end}}
